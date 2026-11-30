@@ -1,7 +1,12 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Body, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from fastapi import (
+    APIRouter, Body, Depends, 
+    HTTPException, status,
+    UploadFile
+)
+
 
 from app.repository.profile import get_current_user
 from app.schemas import ProfileUpdate, UserResponse, UserProfile, PROFILE_UPDATE_EXAMPLES
@@ -26,11 +31,15 @@ def update_profile(
     return profile_service.update_profile(db, current_user, data)
 
 
-@router.put("/profile/avatar", response_model=UserResponse)  # Загружаем или заменяем аватар. Принимай UploadFile
-def ava():
-    pass
+@router.put("/profile/avatar", response_model=UserProfile)  # Загружаем или заменяем аватар. Принимай UploadFile
+def upload_avatar(
+    file: UploadFile,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return profile_service.set_avatar(db, current_user, file)
 
-@router.delete("/profile/avatar", response_model=UserResponse)  # Удаляем аватар
+@router.delete("/profile/avatar", response_model=UserProfile)  # Удаляем аватар
 def d_av():
     pass
 
