@@ -12,6 +12,19 @@ def check_username(value: str) -> str:
         raise ValueError("Имя пользователя должно содержать хотя бы одну букву или цифру")
     return value
 
+def check_password(value: str) ->str:
+    if not re.search(r"[a-zA-Zа-яА-ЯёЁ]", value):
+        raise ValueError(
+            "Пароль должен содержать хотя бы одну букву"
+            )
+    # Проверяем наличие хотя бы одной цифры
+    if not re.search(r"\d", value):
+        raise ValueError(
+            "Пароль должен содержать хотя бы одну цифру"
+            )
+
+    return value
+            
 
 class UserRegister(BaseModel):
     login: str = Field(min_length=3, max_length=127)
@@ -32,14 +45,7 @@ class UserRegister(BaseModel):
     @field_validator("password")
     @classmethod
     def validate_password_complexity(cls, value: str) -> str:
-        # Проверяем наличие хотя бы одной буквы
-        if not re.search(r"[a-zA-Zа-яА-ЯёЁ]", value):
-            raise ValueError("Пароль должен содержать хотя бы одну букву")
-        # Проверяем наличие хотя бы одной цифры
-        if not re.search(r"\d", value):
-            raise ValueError("Пароль должен содержать хотя бы одну цифру")
-            
-        return value
+        return check_password(value)
 
     @field_validator('password_approve')
     def passwords_match(cls, v, info: FieldValidationInfo):
@@ -76,7 +82,6 @@ class RefreshSchema(BaseModel):
 
 
 
-
 class UserProfile(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
@@ -106,6 +111,31 @@ class ProfileUpdate(BaseModel):
             return None
         value = value.strip()
         return value or None
+
+
+class PasswordChange(BaseModel):
+    old_pwd: str
+    new_pwd: str = Field(
+        min_length=8,
+        description="Пароль должен содержать минимум 8 символов, буквы и цифры"
+    )
+    new_pwd_approve: str
+
+    
+    @field_validator("new_pwd")         
+    @classmethod
+    def validate_new_pwd(cls, value: str) -> str:
+        return check_password(value)
+
+    @field_validator("new_pwd_approve")         
+    @classmethod
+    def new_pwd_match(cls, value: str, info: FieldValidationInfo) -> str:
+        if 'new_pwd' in info.data and value != info.data['new_pwd']:
+            raise ValueError("Пароли не совпадают")
+        return value
+
+    
+    
 
 
 # Примеры для выпадающего списка в Swagger у PATCH /profile/me.

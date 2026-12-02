@@ -9,7 +9,10 @@ from fastapi import (
 
 
 from app.repository.profile import get_current_user
-from app.schemas import ProfileUpdate, UserResponse, UserProfile, PROFILE_UPDATE_EXAMPLES
+from app.schemas import (
+    ProfileUpdate, UserProfile, PasswordChange, TokenPair,
+    PROFILE_UPDATE_EXAMPLES,
+)
 from app.models import User
 from app.dependency import get_db
 from app.service import profile as profile_service
@@ -40,9 +43,17 @@ def upload_avatar(
     return profile_service.set_avatar(db, current_user, file)
 
 @router.delete("/profile/avatar", response_model=UserProfile)  # Удаляем аватар
-def d_av():
-    pass
+def remove_avatar(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return profile_service.remove_avatar(db, current_user)
+    
 
-@router.patch("/profile/password", response_model=UserResponse)   # Меняем пароль
-def ch_pw(old_pwd, new_pwd):
-    pass
+@router.patch("/profile/password", response_model=TokenPair)   # Меняем пароль, выдаём новую пару токенов
+def change_password(
+    data: PasswordChange,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return profile_service.change_password(db, current_user, data)
