@@ -9,7 +9,7 @@ from app.utils.security import hash_password
 def create_user(
         db: Session, 
         user_data: UserRegister,
-) -> UserResponse:
+    ) -> UserResponse:
     if users_repository.get_user(db, "login", user_data.login):
         raise HTTPException(
             status_code=400, 

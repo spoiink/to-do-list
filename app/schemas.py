@@ -2,6 +2,9 @@ from pydantic import BaseModel, Field, field_validator, ConfigDict
 from pydantic_core.core_schema import FieldValidationInfo
 import re
 
+from datetime import datetime
+from app.enum import TaskStatus
+
 
 def check_username(value: str) -> str:
     # Только латиница, цифры и _
@@ -158,3 +161,26 @@ PROFILE_UPDATE_EXAMPLES = {
         "value": {"bio": None},
     },
 }
+
+
+
+class TaskCreate(BaseModel):
+    title: str = Field(min_length=3, max_length=127)
+    description: str | None = Field(default=None, max_length=255)
+    category: str | None = None
+
+class TaskUpdate(BaseModel):
+    title: str | None = Field(default=None, max_length=127)
+    description: str | None = Field(default=None, max_length=255)
+    status: TaskStatus | None = None
+    category: str | None
+
+class TaskResponse(BaseModel): 
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    description: str | None
+    status: TaskStatus
+    category: str | None
+    created_at: datetime

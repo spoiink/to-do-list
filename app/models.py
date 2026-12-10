@@ -1,10 +1,13 @@
-from sqlalchemy import ForeignKey, String, DateTime
+from datetime import datetime, timezone
 
+from sqlalchemy import (
+    ForeignKey, String, 
+    DateTime, Text, 
+    Enum)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.dataBase import Base
-
-from datetime import datetime
+from app.enum import TaskStatus
 
 
 
@@ -22,9 +25,9 @@ class User(Base):
     )
 
     username: Mapped[str] = mapped_column(
-    String(20),
-    unique=True,
-    nullable=False,
+        String(20),
+        unique=True,
+        nullable=False,
     )
 
     hashed_password: Mapped[str] = mapped_column(
@@ -34,12 +37,14 @@ class User(Base):
 
     bio: Mapped[str | None]=mapped_column(
         String(255),
-        nullable=True)
+        nullable=True
+    )
 
 
     avatar_url: Mapped[str | None] = mapped_column(
         String(255),
-        nullable=True)    
+        nullable=True
+    )    
 
 
 
@@ -70,3 +75,48 @@ class RefreshToken(Base):
         DateTime(timezone=True),
         nullable=True,
     )
+
+
+
+class Task(Base):
+    __tablename__= 'task'
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("user.id"),
+        nullable=False,
+        index=True,
+    )
+
+    title: Mapped[str] = mapped_column(
+        String(127),
+        nullable=False
+    )
+
+    description: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True
+    )
+
+    status: Mapped[TaskStatus] = mapped_column(
+        Enum(TaskStatus),
+        default=TaskStatus.NEW,
+        nullable=False,
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+    )
+
+    category: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True
+    )
+
+    #content:Mapped[] = mapped_column(
+    #    String(255),
+    #    nullable=True
+    #)
+
