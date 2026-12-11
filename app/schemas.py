@@ -167,13 +167,13 @@ PROFILE_UPDATE_EXAMPLES = {
 class TaskCreate(BaseModel):
     title: str = Field(min_length=3, max_length=127)
     description: str | None = Field(default=None, max_length=255)
-    category: str | None = None
+    category: str | None = Field(default=None, max_length=255)
 
 class TaskUpdate(BaseModel):
     title: str | None = Field(default=None, max_length=127)
     description: str | None = Field(default=None, max_length=255)
     status: TaskStatus | None = None
-    category: str | None
+    category: str | None = None
 
 class TaskResponse(BaseModel): 
     model_config = ConfigDict(from_attributes=True)
