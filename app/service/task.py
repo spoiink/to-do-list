@@ -1,5 +1,4 @@
 from datetime import date
-from sqlite3 import dbapi2
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
@@ -20,7 +19,17 @@ def create_task(
     return task
 
 
+def read_task(
+    db: Session,
+    current_user: User,
+    task_id: int,
+) -> Task:
 
+    task = task_repos.get_task(db, task_id, current_user.id)
+    if task is None:
+        raise HTTPException(404, "Задача не найдена")
+                          
+    return task
 
 
 def get_tasks_list(

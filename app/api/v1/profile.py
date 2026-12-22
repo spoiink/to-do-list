@@ -7,7 +7,6 @@ from fastapi import (
     UploadFile
 )
 
-
 from app.repository.profile import get_current_user
 from app.schemas import (
     ProfileUpdate, UserProfile, PasswordChange, TokenPair,
