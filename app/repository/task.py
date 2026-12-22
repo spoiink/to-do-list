@@ -1,20 +1,34 @@
+from datetime import date, timedelta
+
 from sqlalchemy.orm import Session
 
-from app.models import Task
-from app.schemas import TaskCreate
+from app.enum import TaskStatus
+from app.models import Task, User
+from app.schemas import TaskCreate, TaskUpdate
 
 
 def get_task(db: Session, task_id: int, user_id: int) -> Task | None:
-    return db.query(Task).filter(Task.id == task_id, Task.user_id == user_id).scalar()
+    return db.query(Task).filter(Task.id == task_id, Task.user_id == user_id).first()
 
 
-def get_tasks(db: Session, user_id: int) -> list[Task]:
-    return (
-        db.query(Task)
-        .filter(Task.user_id == user_id)
-        .order_by(Task.created_at.desc())
-        .all()
-    )
+def get_tasks(
+        db: Session, 
+        user_id: int,
+        status: TaskStatus | None,
+        date_from: date | None,
+        date_to: date | None,
+    ) -> list[Task]:
+    # collect response object
+    query = db.query(Task).filter(Task.user_id == user_id)
+
+    if status is not None:
+        query = query.filter(Task.status == status)
+    if date_from is not None:
+        query = query.filter(Task.created_at >= date_from)
+    if date_to is not None:
+        query = query.filter(Task.created_at < date_to + timedelta(days=1))
+
+    return query.order_by(Task.created_at.desc()).all()
 
 
 def create_task(
@@ -31,3 +45,14 @@ def create_task(
     db.add(task)
     db.flush()
     return task
+
+
+def update_task(db: Session, task: Task, fields: dict) -> Task:
+    for field, value in fields.items():
+        setattr(task, field, value)
+    db.flush()
+    return task
+
+
+
+    

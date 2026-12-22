@@ -15,6 +15,19 @@ def check_username(value: str) -> str:
         raise ValueError("Имя пользователя должно содержать хотя бы одну букву или цифру")
     return value
 
+def check_title(value: str) -> str:
+    # Разрешаем любые символы (пробелы, знаки, эмодзи),
+    # но нужна хотя бы одна буква или цифра. \w понимает любой алфавит.
+    if not re.search(r"\w", value):
+        raise ValueError("Название должно содержать хотя бы одну букву или цифру")
+    return value
+
+
+def empty_to_none(value: str | None) -> str | None:
+    # "" считаем отсутствием значения (пробелы уже обрезаны str_strip_whitespace)
+    return value or None
+
+
 def check_password(value: str) ->str:
     if not re.search(r"[a-zA-Zа-яА-ЯёЁ]", value):
         raise ValueError(
@@ -165,15 +178,45 @@ PROFILE_UPDATE_EXAMPLES = {
 
 
 class TaskCreate(BaseModel):
+    # Обрезает пробелы по краям у всех строк ДО проверки min_length/max_length
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     title: str = Field(min_length=3, max_length=127)
     description: str | None = Field(default=None, max_length=255)
     category: str | None = Field(default=None, max_length=255)
 
+    @field_validator("title")
+    @classmethod
+    def validate_title(cls, value: str) -> str:
+        return check_title(value)
+
+    @field_validator("description", "category")
+    @classmethod
+    def normalize_optional(cls, value: str | None) -> str | None:
+        return empty_to_none(value)
+
+
 class TaskUpdate(BaseModel):
-    title: str | None = Field(default=None, max_length=127)
+    # PATCH: любое поле можно не присылать (default=None + exclude_unset в сервисе).
+    # title и status без "| None": явный null вернёт 422, и Swagger не предложит null.
+    # description и category с "| None": null = очистить поле.
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    title: str = Field(default=None, min_length=3, max_length=127)
     description: str | None = Field(default=None, max_length=255)
-    status: TaskStatus | None = None
-    category: str | None = None
+    status: TaskStatus = Field(default=None)
+    category: str | None = Field(default=None, max_length=255)
+
+    @field_validator("title")
+    @classmethod
+    def validate_title(cls, value: str) -> str:
+        return check_title(value)
+
+    @field_validator("description", "category")
+    @classmethod
+    def normalize_optional(cls, value: str | None) -> str | None:
+        return empty_to_none(value)
+
 
 class TaskResponse(BaseModel): 
     model_config = ConfigDict(from_attributes=True)

@@ -1,11 +1,17 @@
+from datetime import date
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from app.enum import TaskStatus
 from app.repository.profile import get_current_user
 from app.dependency import get_db
 from app.models import User
-from app.schemas import TaskCreate, TaskResponse
+from app.schemas import TaskCreate, TaskResponse, TaskUpdate
 from app.service import task as task_service
+
+
+
 router = APIRouter()
 
 @router.post("/task", response_model=TaskResponse, status_code=201)
@@ -14,3 +20,34 @@ def create_task(data: TaskCreate,
                 current_user: User = Depends(get_current_user),
                 ):
     return task_service.create_task(db, current_user, data)
+
+
+@router.get("/tasks", response_model=list[TaskResponse])  # limit и offset в GET. Без них со временем список задач будет приходить целиком
+def get_task_list(
+        status: TaskStatus | None = None,
+        date_from: date | None = None,
+        date_to: date | None = None,
+        db: Session = Depends(get_db),
+        current_user: User = Depends(get_current_user),
+    ):
+    return task_service.get_tasks_list(db, current_user, status, date_from, date_to)
+
+
+
+@router.patch("/task/{task_id}", response_model=TaskResponse)
+def update_task(
+        task_id: int,
+        data: TaskUpdate,
+        db: Session = Depends(get_db),
+        current_user: User = Depends(get_current_user),
+        ):
+    return task_service.update_task(
+        db, 
+        current_user, 
+        task_id, 
+        data
+        )
+
+
+@router.get("")
+# GET /task/{id}, PATCH /task/{id}, DELETE /task/{id}. get_task(db, task_id, user_id)
