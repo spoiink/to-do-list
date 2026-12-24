@@ -14,10 +14,11 @@ from app.service import task as task_service
 router = APIRouter()
 
 @router.post("/task", response_model=TaskResponse, status_code=201)
-def create_task(data: TaskCreate,
-                db: Session = Depends(get_db),
-                current_user: User = Depends(get_current_user),
-                ):
+def create_task(
+        data: TaskCreate,
+        db: Session = Depends(get_db),
+        current_user: User = Depends(get_current_user),
+        ):
     return task_service.create_task(db, current_user, data)
 
 
@@ -29,7 +30,13 @@ def get_task_list(
         db: Session = Depends(get_db),
         current_user: User = Depends(get_current_user),
     ):
-    return task_service.get_tasks_list(db, current_user, status, date_from, date_to)
+    return task_service.get_tasks_list(
+        db, 
+        current_user, 
+        status, 
+        date_from, 
+        date_to
+    )
 
 
 @router.get("/task/{task_id}", response_model=TaskResponse) 
@@ -61,4 +68,10 @@ def update_task(
 
 
 
-# GET /task/{id}, PATCH /task/{id}, DELETE /task/{id}. get_task(db, task_id, user_id)
+@router.delete("/task/{task_id}", status_code=204)
+def delete_task(
+        task_id: int,
+        db: Session = Depends(get_db),
+        current_user: User = Depends(get_current_user),
+    ):
+    return task_service.remove_task(db, current_user, task_id)

@@ -41,6 +41,7 @@ def upload_avatar(
 ):
     return profile_service.set_avatar(db, current_user, file)
 
+
 @router.delete("/profile/avatar", response_model=UserProfile)  # Удаляем аватар
 def remove_avatar(
     current_user: User = Depends(get_current_user),

@@ -55,4 +55,10 @@ def update_task(db: Session, task: Task, fields: dict) -> Task:
 
 
 
+def delete_task(db: Session, task: Task) -> None:
+    db.delete(task)
+    db.flush()
+
+
+
     
