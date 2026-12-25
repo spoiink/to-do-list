@@ -1,6 +1,6 @@
 from datetime import date
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.enum import TaskStatus
@@ -27,6 +27,8 @@ def get_task_list(
         status: TaskStatus | None = None,
         date_from: date | None = None,
         date_to: date | None = None,
+        limit: int = Query(default=10, ge=1, le=50),
+        after_id: int | None = Query(default=None, ge=1),
         db: Session = Depends(get_db),
         current_user: User = Depends(get_current_user),
     ):
@@ -35,7 +37,9 @@ def get_task_list(
         current_user, 
         status, 
         date_from, 
-        date_to
+        date_to,
+        limit,
+        after_id
     )
 
 

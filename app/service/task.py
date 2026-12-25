@@ -51,11 +51,19 @@ def get_tasks_list(
     current_user: User,
     status: TaskStatus | None,
     date_from: date | None,
-    date_to: date | None, 
+    date_to: date | None,
+    limit: int | None,
+    after_id: int | None
 ) -> list[Task]:
-    return task_repos.get_tasks(db, current_user.id, 
-                                status, date_from, date_to
-                                )
+    return task_repos.get_tasks(
+        db, 
+        current_user.id, 
+        status,
+        date_from, 
+        date_to,
+        limit=limit,
+        after_id=after_id
+    )
 
 
 def update_task(

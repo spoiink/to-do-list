@@ -17,7 +17,10 @@ def get_tasks(
         status: TaskStatus | None,
         date_from: date | None,
         date_to: date | None,
+        limit: int | None,
+        after_id: int | None
     ) -> list[Task]:
+
     # collect response object
     query = db.query(Task).filter(Task.user_id == user_id)
 
@@ -27,8 +30,10 @@ def get_tasks(
         query = query.filter(Task.created_at >= date_from)
     if date_to is not None:
         query = query.filter(Task.created_at < date_to + timedelta(days=1))
+    if after_id is not None: 
+        query = query.filter(Task.id < after_id)
 
-    return query.order_by(Task.created_at.desc()).all()
+    return query.order_by(Task.id.desc()).limit(limit).all()
 
 
 def create_task(
